@@ -3,6 +3,7 @@ on:
   push:
     branches:
     - main
+    - fix/resource-tree-namespace-rewrite
   pull_request:
     branches:
     - main
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   set-vars:
     name: Gather job information
-    if: github.repository == 'argoproj-labs/argocd-agent'
+    if: github.repository == 'm3rryqold/argocd-agent'
     runs-on: ubuntu-22.04
     outputs:
       image-tag: ${{ steps.image.outputs.tag }}
@@ -44,14 +45,14 @@ jobs:
       contents: read
       packages: write
     runs-on: ubuntu-22.04
-    if: github.repository == 'argoproj-labs/argocd-agent'
+    if: github.repository == 'm3rryqold/argocd-agent'
     needs: [set-vars]
     env:
       DOCKER_BIN: podman
       IMAGE_TAG: ${{ needs.set-vars.outputs.image-tag }}
       IMAGE_LATEST: ${{ needs.set-vars.outputs.latest }}
-      IMAGE_REPOSITORY: ghcr.io/argoproj-labs/argocd-agent
-      IMAGE_NAME: ghcr.io/argoproj-labs/argocd-agent/argocd-agent
+      IMAGE_REPOSITORY: ghcr.io/m3rryqold/argocd-agent
+      IMAGE_NAME: ghcr.io/m3rryqold/argocd-agent/argocd-agent
     steps:
     - name: Checkout source code
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -61,7 +62,7 @@ jobs:
       uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
     - name: Build argocd-agent container image
       run: |
-          if [[ "$GITHUB_REPOSITORY" == "argoproj-labs/argocd-agent" ]] && ( [[ "$GITHUB_EVENT_NAME" == "push" ]] || jq -e '.pull_request.labels[].name == "ok-to-push"' "$GITHUB_EVENT_PATH" > /dev/null ); then
+          if [[ "$GITHUB_REPOSITORY" == "m3rryqold/argocd-agent" ]] && ( [[ "$GITHUB_EVENT_NAME" == "push" ]] || jq -e '.pull_request.labels[].name == "ok-to-push"' "$GITHUB_EVENT_PATH" > /dev/null ); then
             make image-multiarch
           else
             make image
@@ -72,7 +73,7 @@ jobs:
           ${DOCKER_BIN} tag ${IMAGE_NAME}:${IMAGE_TAG} ${IMAGE_NAME}:latest
     - name: Push agent image to ghcr.io
       uses: redhat-actions/push-to-registry@5ed88d269cf581ea9ef6dd6806d01562096bee9c # v2.8
-      if: github.repository == 'argoproj-labs/argocd-agent' && ( github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'ok-to-push') )
+      if: github.repository == 'm3rryqold/argocd-agent' && ( github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'ok-to-push') )
       with:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -81,7 +82,7 @@ jobs:
         tags: ${{ env.IMAGE_TAG }}
     - name: Push latest tag to ghcr.io
       uses: redhat-actions/push-to-registry@5ed88d269cf581ea9ef6dd6806d01562096bee9c # v2.8
-      if: github.repository == 'argoproj-labs/argocd-agent' && ( github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'ok-to-push') && env.IMAGE_LATEST == 'yes' )
+      if: github.repository == 'm3rryqold/argocd-agent' && ( github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'ok-to-push') && env.IMAGE_LATEST == 'yes' )
       with:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
